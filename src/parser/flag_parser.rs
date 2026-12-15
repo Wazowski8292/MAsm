@@ -1,10 +1,12 @@
-#[derive(Clone)]
+#[derive(Clone, PartialEq)]
 pub enum Flags {
+    FileName(String),
 }
 
 impl Flags {
     fn from_string(name: String) -> Option<Flags> {
         match name {
+            _ if name.ends_with(".asm") => Some(Flags::FileName(name)),
             _ =>  None,
         }
     }
@@ -24,8 +26,8 @@ impl FlagParser {
     pub fn parse(&mut self, arguments: Vec<String>) {
         for arg in arguments.iter() {
             match Flags::from_string(arg.to_string()) {
-                Some(flag) => self.included_flags.push(flag),
-                None => todo!(),
+                Some(flag) if !self.included_flags.contains(&flag) => self.included_flags.push(flag),
+                _ => todo!(),
             }
         }
     }

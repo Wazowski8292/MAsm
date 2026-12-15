@@ -1,8 +1,8 @@
-use masm::parser::flag_parser::parse_flags;
+use masm::head::head::start_head;
 use std::env;
 
 fn main() {
-    let arguments: Vec<String> = env::args().collect();
-    
-    parse_flags(arguments);
+    let mut arguments: Vec<String> = env::args().collect();
+    arguments = arguments.clone().drain(1..).collect();
+    start_head(arguments);
 }

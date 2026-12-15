@@ -1,4 +1,5 @@
 run: 
+	clear
 	cargo run
 
 build: 
@@ -8,6 +9,7 @@ clean:
 	cargo clear
 
 check:
+	clear
 	cargo check
 
 test:
