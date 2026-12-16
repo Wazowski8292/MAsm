@@ -69,6 +69,11 @@ impl AsmParser {
             let line = line.map_err(|e| format!("Failed to read line {}: {}", index + 1, e))?;
             self.parse_line(index + 2, &line)?;
         }
+        
+        if true || self.flags.contains(&Flags::DebugParser) {
+            self.debug_print();
+        }
+
 
         Ok(self.output.clone())
     }
@@ -133,6 +138,10 @@ impl AsmParser {
             words.push(current.clone());
         }
         current.clear();
+    }
+
+    fn debug_print(&self) {
+        println!("Parse output: {:#?}", self.output)
     }
 }
 

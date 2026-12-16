@@ -1,4 +1,4 @@
-#[derive(Clone, PartialEq)]
+#[derive(Clone, PartialEq, Debug)]
 pub enum Flags {
     DebugParser,
     FileName(String),
@@ -35,13 +35,23 @@ impl FlagParser {
         }
     }
 
-    pub fn get_flags(&self) -> Vec<Flags> {
-        self.included_flags.clone()
+    pub fn get_flags(&self) -> Result<Vec<Flags>, String> {
+        if let Some(_) = self.included_flags.iter().find_map(|flag| match flag {
+            Flags::FileName(name) => Some(name),
+            _ => None,
+        }) {
+            return Ok(self.included_flags.clone());
+        }
+        
+        Err("No file was included".to_string())
     }
 }
 
 pub fn parse_flags(arguments: Vec<String>) -> Vec<Flags> {
     let mut flag_parser = FlagParser::new();
     flag_parser.parse(arguments);
-    flag_parser.get_flags()
+    match flag_parser.get_flags() {
+        Ok(flags) => flags,
+        Err(error) => {println!("Error: {}", error); return vec![]}, //TODO
+    }
 }
