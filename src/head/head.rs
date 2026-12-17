@@ -22,6 +22,7 @@ impl Head {
         }
 
         let parsed_output = parse_assembly(self.flags.clone());
+
     }
 }
 
