@@ -1,5 +1,5 @@
-use crate::statement_types::{Directive, Instruction, Label};
-use crate::tokens::TokenType;
+use crate::semantic_analyzer::statement_types::{Directive, Instruction, Label};
+use crate::semantic_analyzer::token::TokenType;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
 pub enum Section {

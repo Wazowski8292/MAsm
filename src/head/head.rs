@@ -1,5 +1,6 @@
 use crate::errors::error_code::ErrorCodes;
-use crate::parser::flag_parser::{parse_flags, Flags};
+use crate::parser::flag_parser::parse_flags;
+use crate::parser::flags::Flags;
 use crate::parser::parse_asm::parse_assembly;
 use crate::report;
 

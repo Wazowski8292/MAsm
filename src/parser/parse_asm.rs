@@ -1,4 +1,4 @@
-use super::flag_parser::Flags;
+use super::flags::Flags;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
 
@@ -70,7 +70,7 @@ impl AsmParser {
             self.parse_line(index + 2, &line)?;
         }
         
-        if true || self.flags.contains(&Flags::DebugParser) {
+        if self.flags.contains(&Flags::DebugParser) {
             self.debug_print();
         }
 
