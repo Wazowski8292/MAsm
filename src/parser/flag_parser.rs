@@ -1,3 +1,6 @@
+use crate::report;
+use crate::errors::error_code::ErrorCodes;
+
 #[derive(Clone, PartialEq, Debug)]
 pub enum Flags {
     DebugParser,
@@ -30,7 +33,7 @@ impl FlagParser {
         for arg in arguments.iter() {
             match Flags::from_string(arg) {
                 Some(flag) if !self.included_flags.contains(&flag) => self.included_flags.push(flag),
-                _ => todo!(),
+                _ => report!("".to_string(), ErrorCodes::UndefinedTag, 0, 0, "Undefined simbol: {arg}"),
             }
         }
     }
@@ -47,11 +50,8 @@ impl FlagParser {
     }
 }
 
-pub fn parse_flags(arguments: Vec<String>) -> Vec<Flags> {
+pub fn parse_flags(arguments: Vec<String>) -> Result<Vec<Flags>, String> {
     let mut flag_parser = FlagParser::new();
     flag_parser.parse(arguments);
-    match flag_parser.get_flags() {
-        Ok(flags) => flags,
-        Err(error) => {println!("Error: {}", error); return vec![]}, //TODO
-    }
+    flag_parser.get_flags() 
 }

@@ -169,7 +169,7 @@ pub fn with_handler<R>(f: impl FnOnce(&mut ErrorHandler) -> R) -> R {
 #[macro_export]
 macro_rules! report {
     ($file_name:expr, $error_code:expr, $line:expr, $col:expr, $($arg:tt)*) => {
-        $crate::error_handler::with_handler(|h| {
+        $crate::errors::error_handler::with_handler(|h| {
             h.add_error($error_code, $line as usize, $col as usize, format!($($arg)*), $file_name)
         })
     };
