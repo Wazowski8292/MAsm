@@ -3,6 +3,7 @@ pub enum TokenType {
     Move,
     Add,
     Sub,
+    Dec,
     Compare,
     Jump,
     JumpEqual,
@@ -47,6 +48,7 @@ impl TokenType {
             "mov" => TokenType::Move,
             "add" => TokenType::Add,
             "sub" => TokenType::Sub,
+            "dec" => TokenType::Dec,
             "cmp" => TokenType::Compare,
             "jmp" => TokenType::Jump,
             "je" => TokenType::JumpEqual,
@@ -92,6 +94,7 @@ impl TokenType {
             TokenType::Move => "mov".to_string(),
             TokenType::Add => "add".to_string(),
             TokenType::Sub => "sub".to_string(),
+            TokenType::Dec => "dec".to_string(),
             TokenType::Compare => "cmp".to_string(),
             TokenType::Jump => "jmp".to_string(),
             TokenType::JumpEqual => "je".to_string(),
@@ -135,6 +138,7 @@ impl TokenType {
         token == TokenType::Move
             || token == TokenType::Add
             || token == TokenType::Sub
+            || token == TokenType::Dec
             || token == TokenType::Compare
             || token == TokenType::Return
             || TokenType::is_jump(token)

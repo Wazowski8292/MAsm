@@ -1,6 +1,6 @@
 run: 
 	clear
-	cargo run
+	cargo run "Code.asm"
 
 build: 
 	cargo build
