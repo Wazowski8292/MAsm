@@ -59,7 +59,7 @@ impl FlagParser {
 
             ## Assembler
 
-            ### Warnings //TODO
+            ### Warnings 
 
             -nwar or --no-warnings: This eliminates all the possible warnings the assembler returns.
             -swar or --strict-warnings: This doesn't let you assemble with warnings.

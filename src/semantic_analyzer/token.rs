@@ -19,6 +19,7 @@ pub enum TokenType {
     DefineWord,
     DefineDouble,
 
+    Bits,
     Byte,
     Word,
     Dword,
@@ -49,7 +50,7 @@ impl TokenType {
             "cmp" => TokenType::Compare,
             "jmp" => TokenType::Jump,
             "je" => TokenType::JumpEqual,
-            "jne" => TokenType::JumpNotEqual,
+            "jne" | "jnz"=> TokenType::JumpNotEqual,
             "call" => TokenType::Call,
             "ret" => TokenType::Return,
 
@@ -60,7 +61,8 @@ impl TokenType {
             "db" => TokenType::DefineByte,
             "dw" => TokenType::DefineWord,
             "dd" => TokenType::DefineDouble,
-
+    
+            "bits" => TokenType::Bits,
             "byte" => TokenType::Byte,
             "word" => TokenType::Word,
             "dword" => TokenType::Dword,
@@ -106,6 +108,7 @@ impl TokenType {
             TokenType::DefineWord => "dw".to_string(),
             TokenType::DefineDouble => "dd".to_string(),
 
+            TokenType::Bits => "bits".to_string(),
             TokenType::Byte => "byte".to_string(),
             TokenType::Word => "word".to_string(),
             TokenType::Dword => "dword".to_string(),
@@ -150,5 +153,6 @@ impl TokenType {
             || token == TokenType::DefineByte
             || token == TokenType::DefineWord
             || token == TokenType::DefineDouble
+            || token == TokenType::Bits
     }
 }

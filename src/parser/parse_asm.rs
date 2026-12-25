@@ -14,8 +14,8 @@ pub enum WordKind {
 pub struct Word {
     pub word: String,
     pub kind: WordKind,
-    pub line: Option<usize>,
-    pub char_num: Option<usize>,
+    pub line: usize,
+    pub char_num: usize,
 }
 
 impl Word {
@@ -23,16 +23,16 @@ impl Word {
         Self {
             word: String::default(),
             kind: WordKind::Plain,
-            line: None,
-            char_num: None,
+            line: 0,
+            char_num: 0,
         }
     }
 
     pub fn clear(&mut self) {
         self.word.clear();
         self.kind = WordKind::Plain;
-        self.line = None;
-        self.char_num = None;
+        self.line = 0;
+        self.char_num = 0;
     }
 }
 
@@ -109,13 +109,13 @@ impl AsmParser {
                         } else {
                             WordKind::Str
                         };
-                        current.line = Some(index);
-                        current.char_num = Some(char_pos + 1);
+                        current.line = index;
+                        current.char_num = char_pos + 1;
                     }
                     _ => {
                         if current.word.is_empty() {
-                            current.line = Some(index);
-                            current.char_num = Some(char_pos + 1);
+                            current.line = index;
+                            current.char_num = char_pos + 1;
                         }
                         current.word.push(character);
                     }

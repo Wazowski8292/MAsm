@@ -1,6 +1,7 @@
 pub enum ErrorCodes {
     UndefinedTag,
     NoFilePassed,
+    UnkownTableType,
 }
 
 impl ErrorCodes {
@@ -8,6 +9,7 @@ impl ErrorCodes {
         match self {
             ErrorCodes::UndefinedTag => "[001]".to_string(),
             ErrorCodes::NoFilePassed => "[002]".to_string(),
+            ErrorCodes::UnkownTableType => "[003]".to_string(),
         }
    } 
 }
