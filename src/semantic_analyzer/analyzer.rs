@@ -8,7 +8,6 @@ use super::token::TokenType;
 struct Entry {
     word: Word,
     token_type: TokenType,
-    index: Option<ResolveType>,
 }
 
 struct Analyzer {
@@ -50,32 +49,33 @@ impl Analyzer {
     fn parse_line(&mut self, line: Vec<Word>) {
         let mut is_new_line = true;
 
-        for word in line {
+        for word in line.clone() {
             self.parse_word(word, is_new_line);
             is_new_line = false;
+        }
+
+        self.check_last_line_finished(line.first());
+    }
+
+    fn check_last_line_finished(&self, first_word: Option<&Word>) {
+        if let Some(word) = first_word {
+            if let Some(TableTypes::Instruction(instructions)) = self.table.last() {
+                if instructions.get_real_operands_lenght() <  instructions.get_operands_length() {
+                    report!(self.file_name.clone(), ErrorCodes::OperandsInDeficit, word.line, word.char_num, "Expected more operands for {}", word.word);
+                }
+            }
         }
     }
 
     fn parse_word(&mut self, word: Word, is_new_line: bool) {
         let token_type = TokenType::from_str(&word.word); 
-        let index = Self::resolve_label(&self, word.word.clone());
 
-        let entry = Entry { word, token_type, index };
+        let entry = Entry { word, token_type };
         if is_new_line {
             self.add_new_entry(entry);
         } else {
             self.add_arguments(entry)
         }
-    }
-
-    fn resolve_label(&self, label: String) -> Option<ResolveType> {
-        if self.table.iter().find(|entry| match entry {
-            TableTypes::Label(_) => true,
-            _ => false
-        }).is_some() {
-            return Some(ResolveType::Label);
-        }
-        None 
     }
 
     fn add_new_entry(&mut self, entry: Entry) {
@@ -101,10 +101,17 @@ impl Analyzer {
 
     fn finish_pending_label_checks(&self) {
         for check in self.pending_labels.iter() {
-            if let None = self.resolve_label(check.word.clone()) {
+            if let None = self.resolve_label(check.word.clone().replace(":", "")) {
                 report!(self.file_name.clone(), ErrorCodes::UndefinedSimbol, check.line, check.char_num, "Undefined label: {}", check.word);
             }
         }
+    }
+
+    fn resolve_label(&self, label: String) -> Option<ResolveType> {
+        self.table
+            .iter()
+            .any(|entry| matches!(entry, TableTypes::Label(found) if found.name == label))
+            .then_some(ResolveType::Label)
     }
 
     pub fn get_table(&self) -> Vec<TableTypes> {

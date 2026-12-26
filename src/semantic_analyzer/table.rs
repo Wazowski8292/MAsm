@@ -2,13 +2,6 @@ use crate::semantic_analyzer::statement_types::{Directive, Instruction, Label};
 use crate::semantic_analyzer::token::TokenType;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-pub enum Section {
-    Text,
-    Data,
-    Bss,
-}
-
-#[derive(Debug, PartialEq, Clone, Copy)]
 pub enum ResolveType {
     Label,
     External,
