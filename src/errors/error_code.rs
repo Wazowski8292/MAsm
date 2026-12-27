@@ -12,6 +12,9 @@ pub enum ErrorCodes {
     UndefinedSimbol,
     OperandsInExcess,
     OperandsInDeficit,
+    DirArgumentsInExcess,
+    DirArgumentsInDeficit,
+    UnexpectedSimbol,
 }
 
 impl ErrorCodes {
@@ -22,6 +25,9 @@ impl ErrorCodes {
             ErrorCodes::UndefinedSimbol => "[201]".to_string(),
             ErrorCodes::OperandsInExcess => "[202]".to_string(),
             ErrorCodes::OperandsInDeficit => "[203]".to_string(),
+            ErrorCodes::DirArgumentsInExcess => "[204]".to_string(),
+            ErrorCodes::DirArgumentsInDeficit => "[205]".to_string(),
+            ErrorCodes::UnexpectedSimbol => "[206]".to_string(),
         }
    } 
 }

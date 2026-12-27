@@ -15,6 +15,7 @@ struct Analyzer {
     flags: Vec<Flags>,
     table: Vec<TableTypes>,
     pending_labels: Vec<Word>,
+    locaion_counter: usize,
 }
 
 impl Analyzer {
@@ -35,6 +36,7 @@ impl Analyzer {
             flags,
             table: vec![],
             pending_labels: vec![],
+            locaion_counter: 0,
         }
     }
 
@@ -54,15 +56,38 @@ impl Analyzer {
             is_new_line = false;
         }
 
+        self.update_location_counter();
         self.check_last_line_finished(line.first());
+    }
+
+    fn update_location_counter(&mut self) {
+        self.locaion_counter += self.get_memory_requiered(); 
+    }
+
+    fn get_memory_requiered(&self) -> usize {
+        match self.table.last() {
+            Some(TableTypes::Label(_)) => 0,
+            Some(TableTypes::Directive(directive)) => 0,
+            Some(TableTypes::Instruction(instruction)) => 0,
+            _ => unreachable!(),
+
+        }
     }
 
     fn check_last_line_finished(&self, first_word: Option<&Word>) {
         if let Some(word) = first_word {
-            if let Some(TableTypes::Instruction(instructions)) = self.table.last() {
-                if instructions.get_real_operands_lenght() <  instructions.get_operands_length() {
-                    report!(self.file_name.clone(), ErrorCodes::OperandsInDeficit, word.line, word.char_num, "Expected more operands for {}", word.word);
+            match self.table.last() {
+                Some(TableTypes::Instruction(instructions)) => {
+                    if instructions.get_real_operands_lenght() <  instructions.get_operands_length() {
+                        report!(self.file_name.clone(), ErrorCodes::OperandsInDeficit, word.line, word.char_num, "Expected more operands for {}", word.word);
+                    }
                 }
+                Some(TableTypes::Directive(directive)) => {
+                    if directive.get_real_operands_lenght(&word.word, word.line, word.char_num) <  directive.get_operands_length() {
+                        report!(self.file_name.clone(), ErrorCodes::OperandsInDeficit, word.line, word.char_num, "Expected more operands for {}", word.word);
+                    }
+                }
+                _ => {}
             }
         }
     }
@@ -83,11 +108,12 @@ impl Analyzer {
         let table_type = TableTypes::from_token(entry.token_type);
 
         if table_type != TableTypes::Unknown {
-            if let TableTypes::Label(_label) = table_type.clone() {
-                self.pending_labels.push(word);
-            }
-
             self.table.push(table_type);
+
+            if let Some(TableTypes::Label(label)) = self.table.last_mut() {
+                self.pending_labels.push(word);
+                label.location_counter = self.locaion_counter;
+            }
         } else {
             report!(self.file_name.clone(), ErrorCodes::UndefinedSimbol, word.line, word.char_num, "Undefined name: {}", word.word);
         }

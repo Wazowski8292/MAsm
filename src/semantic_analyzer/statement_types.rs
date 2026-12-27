@@ -11,6 +11,7 @@ pub struct Instruction {
 #[derive(Debug, PartialEq, Clone)]
 pub struct Label {
     pub name: String,
+    pub location_counter: usize,
 }
 
 #[derive(Debug, PartialEq, Clone)]
@@ -42,7 +43,19 @@ impl Instruction {
     }
 
     pub fn get_real_operands_lenght(&self) -> usize {
-        self.operands.len()
+        let mut length = 0;
+        let mut braquet_nesting = 0;
+
+        for operand in self.operands.iter() {
+            match operand.as_str() {
+                "[" => braquet_nesting += 1,
+                "]" => braquet_nesting -= 1,
+                _ if braquet_nesting == 0 => length += 1,
+                _ => {}
+            }
+        }
+
+        length
     }
 }
 
@@ -51,18 +64,31 @@ impl Directive {
         Directive { kind, arguments: Vec::new() }
     }
 
-    pub fn add_arguments(&mut self, argument: String, _file_name: &str, _line: usize, _char_num: usize) {
-        self.arguments.push(argument);
+    pub fn add_arguments(&mut self, argument: String, file_name: &str, line: usize, char_num: usize) {
+        if self.get_real_operands_lenght(file_name, line.clone(), char_num.clone()) >= self.get_operands_length() {
+            report!(file_name.to_string(), ErrorCodes::DirArgumentsInExcess, line, char_num, "Found more operands than expected: {}", argument);
+        } else {    
+            self.arguments.push(argument);
+        }
     }
 
     pub fn get_operands_length(&self) -> usize {
         match self.kind {
             TokenType::Bits => 1,
-            _ => 0,
+            _ => 4294967295,
         }
     }
 
-    pub fn get_real_operands_length(&self) -> usize {
-        self.arguments.len()
+    pub fn get_real_operands_lenght(&self, file_name: &str, line: usize, char_num: usize) -> usize {
+        let mut length = 0;
+
+        for operand in self.arguments.iter() {
+            match operand.as_str() {
+                "[" | "]" => report!(file_name.to_string(), ErrorCodes::UnexpectedSimbol, line, char_num, "Found incompatible simbol: {}", operand), 
+                _ => length +=1,
+            }
+        }
+
+        length
     }
 }
