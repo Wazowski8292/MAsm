@@ -1,4 +1,5 @@
 pub mod analyzer;
-mod token;
-mod table;
+mod instruction_format;
 mod statement_types;
+mod table;
+mod token;

@@ -1,9 +1,10 @@
+use super::instruction_format::format::{Architectures, get_formated_instruction_length};
+use super::table::{ResolveType, TableTypes};
+use super::token::TokenType;
 use crate::errors::error_code::ErrorCodes;
 use crate::parser::flags::Flags;
 use crate::parser::parse_asm::Word;
 use crate::report;
-use super::table::{TableTypes, ResolveType};
-use super::token::TokenType;
 
 struct Entry {
     word: Word,
@@ -30,7 +31,6 @@ impl Analyzer {
             None => todo!(),
         };
 
-
         Self {
             file_name,
             flags,
@@ -56,21 +56,31 @@ impl Analyzer {
             is_new_line = false;
         }
 
-        self.update_location_counter();
+        self.update_location_counter(line.first());
         self.check_last_line_finished(line.first());
     }
 
-    fn update_location_counter(&mut self) {
-        self.locaion_counter += self.get_memory_requiered(); 
+    fn update_location_counter(&mut self, first_word: Option<&Word>) {
+        self.locaion_counter += self.get_memory_requiered(first_word);
     }
 
-    fn get_memory_requiered(&self) -> usize {
-        match self.table.last() {
-            Some(TableTypes::Label(_)) => 0,
-            Some(TableTypes::Directive(directive)) => 0,
-            Some(TableTypes::Instruction(instruction)) => 0,
-            _ => unreachable!(),
-
+    fn get_memory_requiered(&self, first_word: Option<&Word>) -> usize {
+        if let Some(word) = first_word {
+            match self.table.last() {
+                Some(TableTypes::Label(_)) => 0,
+                Some(TableTypes::Directive(directive)) => 0,
+                Some(TableTypes::Instruction(instruction)) => get_formated_instruction_length(
+                    Architectures::Intel64AI32,
+                    instruction.clone(),
+                    self.file_name.clone(),
+                    word.line,
+                    word.char_num,
+                ),
+                _ => unreachable!(),
+            }
+        } else {
+            report!(self.file_name.clone(), ErrorCodes::MissingEntries, 0, 0, "How is this possible? No entries found.");
+            return 0;
         }
     }
 
@@ -78,13 +88,27 @@ impl Analyzer {
         if let Some(word) = first_word {
             match self.table.last() {
                 Some(TableTypes::Instruction(instructions)) => {
-                    if instructions.get_real_operands_lenght() <  instructions.get_operands_length() {
-                        report!(self.file_name.clone(), ErrorCodes::OperandsInDeficit, word.line, word.char_num, "Expected more operands for {}", word.word);
+                    if instructions.get_real_operands_lenght() < instructions.get_operands_length() {
+                        report!(
+                            self.file_name.clone(),
+                            ErrorCodes::OperandsInDeficit,
+                            word.line,
+                            word.char_num,
+                            "Expected more operands for {}",
+                            word.word
+                        );
                     }
                 }
                 Some(TableTypes::Directive(directive)) => {
-                    if directive.get_real_operands_lenght(&word.word, word.line, word.char_num) <  directive.get_operands_length() {
-                        report!(self.file_name.clone(), ErrorCodes::OperandsInDeficit, word.line, word.char_num, "Expected more operands for {}", word.word);
+                    if directive.get_real_operands_lenght(&word.word, word.line, word.char_num) < directive.get_operands_length() {
+                        report!(
+                            self.file_name.clone(),
+                            ErrorCodes::OperandsInDeficit,
+                            word.line,
+                            word.char_num,
+                            "Expected more operands for {}",
+                            word.word
+                        );
                     }
                 }
                 _ => {}
@@ -93,9 +117,12 @@ impl Analyzer {
     }
 
     fn parse_word(&mut self, word: Word, is_new_line: bool) {
-        let token_type = TokenType::from_str(&word.word); 
+        let token_type = TokenType::from_str(&word.word);
 
-        let entry = Entry { word, token_type };
+        let entry = Entry {
+            word,
+            token_type,
+        };
         if is_new_line {
             self.add_new_entry(entry);
         } else {
@@ -134,10 +161,7 @@ impl Analyzer {
     }
 
     fn resolve_label(&self, label: String) -> Option<ResolveType> {
-        self.table
-            .iter()
-            .any(|entry| matches!(entry, TableTypes::Label(found) if found.name == label))
-            .then_some(ResolveType::Label)
+        self.table.iter().any(|entry| matches!(entry, TableTypes::Label(found) if found.name == label)).then_some(ResolveType::Label)
     }
 
     pub fn get_table(&self) -> Vec<TableTypes> {
@@ -155,6 +179,6 @@ impl Analyzer {
 
 pub fn start_semantic_analyzer(flags: Vec<Flags>, parse: Vec<Vec<Word>>) -> Vec<TableTypes> {
     let mut analyzer = Analyzer::new(flags);
-    analyzer.start_analyzing(parse);  
+    analyzer.start_analyzing(parse);
     analyzer.get_table()
 }

@@ -1,6 +1,6 @@
+use super::token::TokenType;
 use crate::errors::error_code::ErrorCodes;
 use crate::report;
-use super::token::TokenType;
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Instruction {
@@ -22,13 +22,16 @@ pub struct Directive {
 
 impl Instruction {
     pub fn new(mnemonic: TokenType) -> Self {
-        Instruction { mnemonic, operands: Vec::new() }
+        Instruction {
+            mnemonic,
+            operands: Vec::new(),
+        }
     }
 
     pub fn add_arguments(&mut self, argument: String, file_name: &str, line: usize, char_num: usize) {
         if self.get_real_operands_lenght() >= self.get_operands_length() {
             report!(file_name.to_string(), ErrorCodes::OperandsInExcess, line, char_num, "Found more operands than expected: {}", argument);
-        } else {    
+        } else {
             self.operands.push(argument);
         }
     }
@@ -61,13 +64,23 @@ impl Instruction {
 
 impl Directive {
     pub fn new(kind: TokenType) -> Self {
-        Directive { kind, arguments: Vec::new() }
+        Directive {
+            kind,
+            arguments: Vec::new(),
+        }
     }
 
     pub fn add_arguments(&mut self, argument: String, file_name: &str, line: usize, char_num: usize) {
         if self.get_real_operands_lenght(file_name, line.clone(), char_num.clone()) >= self.get_operands_length() {
-            report!(file_name.to_string(), ErrorCodes::DirArgumentsInExcess, line, char_num, "Found more operands than expected: {}", argument);
-        } else {    
+            report!(
+                file_name.to_string(),
+                ErrorCodes::DirArgumentsInExcess,
+                line,
+                char_num,
+                "Found more operands than expected: {}",
+                argument
+            );
+        } else {
             self.arguments.push(argument);
         }
     }
@@ -84,8 +97,10 @@ impl Directive {
 
         for operand in self.arguments.iter() {
             match operand.as_str() {
-                "[" | "]" => report!(file_name.to_string(), ErrorCodes::UnexpectedSimbol, line, char_num, "Found incompatible simbol: {}", operand), 
-                _ => length +=1,
+                "[" | "]" => {
+                    report!(file_name.to_string(), ErrorCodes::UnexpectedSimbol, line, char_num, "Found incompatible simbol: {}", operand)
+                }
+                _ => length += 1,
             }
         }
 

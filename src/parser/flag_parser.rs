@@ -1,6 +1,6 @@
-use crate::report;
-use crate::errors::error_code::ErrorCodes;
 use super::flags::Flags;
+use crate::errors::error_code::ErrorCodes;
+use crate::report;
 
 struct FlagParser {
     included_flags: Vec<Flags>,
@@ -26,7 +26,7 @@ impl FlagParser {
                             self.included_flags.push(tmp_flag.clone());
                         }
                     }
-                },
+                }
                 _ => report!("".to_string(), ErrorCodes::UndefinedTag, 0, 0, "Undefined simbol: {arg}"),
             }
         }
@@ -43,7 +43,7 @@ impl FlagParser {
         if self.included_flags.contains(&Flags::Help) {
             Self::help_print();
         }
-        
+
         Err("No file was included".to_string())
     }
 
@@ -83,5 +83,5 @@ impl FlagParser {
 pub fn parse_flags(arguments: Vec<String>) -> Result<Vec<Flags>, String> {
     let mut flag_parser = FlagParser::new();
     flag_parser.parse(arguments);
-    flag_parser.get_flags() 
+    flag_parser.get_flags()
 }

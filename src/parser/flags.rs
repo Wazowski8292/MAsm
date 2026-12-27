@@ -30,9 +30,9 @@ impl Flags {
 
             "-nwar" | "--no-warnings" => Some(Flags::NoWarnings),
             "-swar" | "--strict-warnings" => Some(Flags::StrictWarnings),
- 
+
             _ if name.ends_with(".asm") => Some(Flags::FileName(name.to_string())),
-            _ =>  None,
+            _ => None,
         }
     }
 }

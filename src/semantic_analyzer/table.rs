@@ -22,7 +22,10 @@ impl TableTypes {
         }
 
         match token {
-            TokenType::LabelDef(name) => TableTypes::Label(Label { name, location_counter: 0 }),
+            TokenType::LabelDef(name) => TableTypes::Label(Label {
+                name,
+                location_counter: 0,
+            }),
             _ if TokenType::is_directive(token.clone()) => TableTypes::Directive(Directive::new(token)),
             _ => TableTypes::Unknown,
         }

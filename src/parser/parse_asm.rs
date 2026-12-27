@@ -59,7 +59,7 @@ impl AsmParser {
             file_name,
             output: vec![],
         }
-    } 
+    }
 
     pub fn parse_asm(&mut self) -> Result<Vec<Vec<Word>>, String> {
         let file = File::open(&self.file_name).map_err(|e| format!("Failed to open '{}': {}", self.file_name, e)).unwrap();
@@ -69,11 +69,10 @@ impl AsmParser {
             let line = line.map_err(|e| format!("Failed to read line {}: {}", index + 1, e))?;
             self.parse_line(index + 2, &line)?;
         }
-        
+
         if self.flags.contains(&Flags::DebugParser) {
             self.debug_print();
         }
-
 
         Ok(self.output.clone())
     }
@@ -104,11 +103,7 @@ impl AsmParser {
                     ';' => break,
                     '[' | '"' => {
                         Self::push_word(&mut words, &mut current);
-                        current.kind = if character == '[' {
-                            WordKind::Variable
-                        } else {
-                            WordKind::Str
-                        };
+                        current.kind = if character == '[' { WordKind::Variable } else { WordKind::Str };
                         current.line = index;
                         current.char_num = char_pos + 1;
                     }
@@ -147,5 +142,5 @@ impl AsmParser {
 
 pub fn parse_assembly(flags: Vec<Flags>) -> Result<Vec<Vec<Word>>, String> {
     let mut asm_parser = AsmParser::new(flags);
-     asm_parser.parse_asm()
+    asm_parser.parse_asm()
 }

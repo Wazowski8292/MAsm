@@ -52,7 +52,7 @@ impl TokenType {
             "cmp" => TokenType::Compare,
             "jmp" => TokenType::Jump,
             "je" => TokenType::JumpEqual,
-            "jne" | "jnz"=> TokenType::JumpNotEqual,
+            "jne" | "jnz" => TokenType::JumpNotEqual,
             "call" => TokenType::Call,
             "ret" => TokenType::Return,
 
@@ -63,7 +63,7 @@ impl TokenType {
             "db" => TokenType::DefineByte,
             "dw" => TokenType::DefineWord,
             "dd" => TokenType::DefineDouble,
-    
+
             "bits" => TokenType::Bits,
             "byte" => TokenType::Byte,
             "word" => TokenType::Word,
@@ -145,10 +145,7 @@ impl TokenType {
     }
 
     pub fn is_jump(token: TokenType) -> bool {
-        token == TokenType::Jump
-            || token == TokenType::JumpEqual
-            || token == TokenType::JumpNotEqual
-            || token == TokenType::Call
+        token == TokenType::Jump || token == TokenType::JumpEqual || token == TokenType::JumpNotEqual || token == TokenType::Call
     }
 
     pub fn is_directive(token: TokenType) -> bool {
