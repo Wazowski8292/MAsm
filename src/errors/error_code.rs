@@ -4,7 +4,7 @@
 //  0: Tag parser
 //  1: Parser Errors
 //  2: Semantic Errors
-//  3: Instruction Formating
+//  3: Locator (First pass) 
 //
 
 pub enum ErrorCodes {
@@ -19,24 +19,26 @@ pub enum ErrorCodes {
     UnexpectedSimbol,
     MissingEntries,
 
+    UnkownTableType,
     UnknownInstructionFormat,
 }
 
 impl ErrorCodes {
     pub fn code(&self) -> String {
         match self {
-            ErrorCodes::UndefinedTag => "[001]".to_string(),
-            ErrorCodes::NoFilePassed => "[002]".to_string(),
+            ErrorCodes::UndefinedTag => "[001]",
+            ErrorCodes::NoFilePassed => "[002]",
 
-            ErrorCodes::UndefinedSimbol => "[201]".to_string(),
-            ErrorCodes::OperandsInExcess => "[202]".to_string(),
-            ErrorCodes::OperandsInDeficit => "[203]".to_string(),
-            ErrorCodes::DirArgumentsInExcess => "[204]".to_string(),
-            ErrorCodes::DirArgumentsInDeficit => "[205]".to_string(),
-            ErrorCodes::UnexpectedSimbol => "[206]".to_string(),
-            ErrorCodes::MissingEntries => "[207]".to_string(),
+            ErrorCodes::UndefinedSimbol => "[201]",
+            ErrorCodes::OperandsInExcess => "[202]",
+            ErrorCodes::OperandsInDeficit => "[203]",
+            ErrorCodes::DirArgumentsInExcess => "[204]",
+            ErrorCodes::DirArgumentsInDeficit => "[205]",
+            ErrorCodes::UnexpectedSimbol => "[206]",
+            ErrorCodes::MissingEntries => "[207]",
 
-            ErrorCodes::UnknownInstructionFormat => "[301]".to_string(),
-        }
+            ErrorCodes::UnkownTableType => "[301]",
+            ErrorCodes::UnknownInstructionFormat => "[302]",
+        }.to_string()
     }
 }

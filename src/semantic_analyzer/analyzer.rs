@@ -1,4 +1,3 @@
-use super::instruction_format::format::{Architectures, get_formated_instruction_length};
 use super::table::{ResolveType, TableTypes};
 use super::token::TokenType;
 use crate::errors::error_code::ErrorCodes;
@@ -56,32 +55,7 @@ impl Analyzer {
             is_new_line = false;
         }
 
-        self.update_location_counter(line.first());
         self.check_last_line_finished(line.first());
-    }
-
-    fn update_location_counter(&mut self, first_word: Option<&Word>) {
-        self.locaion_counter += self.get_memory_requiered(first_word);
-    }
-
-    fn get_memory_requiered(&self, first_word: Option<&Word>) -> usize {
-        if let Some(word) = first_word {
-            match self.table.last() {
-                Some(TableTypes::Label(_)) => 0,
-                Some(TableTypes::Directive(directive)) => 0,
-                Some(TableTypes::Instruction(instruction)) => get_formated_instruction_length(
-                    Architectures::Intel64AI32,
-                    instruction.clone(),
-                    self.file_name.clone(),
-                    word.line,
-                    word.char_num,
-                ),
-                _ => unreachable!(),
-            }
-        } else {
-            report!(self.file_name.clone(), ErrorCodes::MissingEntries, 0, 0, "How is this possible? No entries found.");
-            return 0;
-        }
     }
 
     fn check_last_line_finished(&self, first_word: Option<&Word>) {
@@ -100,7 +74,7 @@ impl Analyzer {
                     }
                 }
                 Some(TableTypes::Directive(directive)) => {
-                    if directive.get_real_operands_lenght(&word.word, word.line, word.char_num) < directive.get_operands_length() {
+                    if directive.get_real_operands_lenght(&word.word) < directive.get_operands_length() {
                         report!(
                             self.file_name.clone(),
                             ErrorCodes::OperandsInDeficit,
@@ -132,7 +106,7 @@ impl Analyzer {
 
     fn add_new_entry(&mut self, entry: Entry) {
         let word = entry.word;
-        let table_type = TableTypes::from_token(entry.token_type);
+        let table_type = TableTypes::from_token(entry.token_type, word.line, word.char_num);
 
         if table_type != TableTypes::Unknown {
             self.table.push(table_type);
@@ -149,7 +123,7 @@ impl Analyzer {
     fn add_arguments(&mut self, entry: Entry) {
         let word = entry.word;
 
-        self.table.last_mut().unwrap().add_arguments(word.word, &self.file_name, word.line, word.char_num);
+        self.table.last_mut().unwrap().add_arguments(word, &self.file_name);
     }
 
     fn finish_pending_label_checks(&self) {
@@ -161,7 +135,7 @@ impl Analyzer {
     }
 
     fn resolve_label(&self, label: String) -> Option<ResolveType> {
-        self.table.iter().any(|entry| matches!(entry, TableTypes::Label(found) if found.name == label)).then_some(ResolveType::Label)
+        self.table.iter().any(|entry| matches!(entry, TableTypes::Label(found) if found.name.word == label)).then_some(ResolveType::Label)
     }
 
     pub fn get_table(&self) -> Vec<TableTypes> {

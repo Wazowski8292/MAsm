@@ -1,3 +1,4 @@
+use crate::errors::error_handler::with_handler;
 use super::flags::Flags;
 use std::fs::File;
 use std::io::{BufRead, BufReader};
@@ -10,7 +11,7 @@ pub enum WordKind {
     Str,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, PartialEq, Clone)]
 pub struct Word {
     pub word: String,
     pub kind: WordKind,
@@ -64,11 +65,18 @@ impl AsmParser {
     pub fn parse_asm(&mut self) -> Result<Vec<Vec<Word>>, String> {
         let file = File::open(&self.file_name).map_err(|e| format!("Failed to open '{}': {}", self.file_name, e)).unwrap();
         let reader = BufReader::new(file);
-
+        let mut file_str: Vec<String> = vec![];
+        
         for (index, line) in reader.lines().enumerate() {
             let line = line.map_err(|e| format!("Failed to read line {}: {}", index + 1, e))?;
             self.parse_line(index + 2, &line)?;
+            file_str.push(line);
         }
+
+        with_handler(|h| {
+            h.set_source(self.file_name.clone(), file_str);
+        });
+        
 
         if self.flags.contains(&Flags::DebugParser) {
             self.debug_print();

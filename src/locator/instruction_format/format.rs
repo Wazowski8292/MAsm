@@ -21,16 +21,16 @@ impl InstructionFormat {
     }
 }
 
-pub fn get_formated_instruction(architecture: Architectures, instruction: Instruction) -> InstructionFormat {
+pub fn get_formated_instruction(architecture: Architectures, instruction: Instruction, file_name: String) -> InstructionFormat {
     match architecture {
-        Architectures::Intel64AI32 => intel_get_formated_instruction(instruction),
+        Architectures::Intel64AI32 => intel_get_formated_instruction(instruction, file_name),
     }
 }
 
 pub fn get_formated_instruction_length(
-    architecture: Architectures, instruction: Instruction, file_name: String, line: usize, char_num: usize,
+    architecture: Architectures, instruction: Instruction, file_name: String, line: usize, char_num: usize
 ) -> usize {
-    match get_formated_instruction(architecture, instruction.clone()).get_length() {
+    match get_formated_instruction(architecture, instruction.clone(), file_name.clone()).get_length() {
         Ok(length) => length,
         Err(error) => {
             report!(file_name, ErrorCodes::UnknownInstructionFormat, line, char_num, "{}: {}", error, instruction.mnemonic.to_str());

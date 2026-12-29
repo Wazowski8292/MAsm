@@ -1,36 +1,43 @@
 use super::token::TokenType;
 use crate::errors::error_code::ErrorCodes;
+use crate::parser::parse_asm::Word;
 use crate::report;
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Instruction {
     pub mnemonic: TokenType,
-    pub operands: Vec<String>,
+    pub operands: Vec<Word>,
+    pub line: usize,
+    pub char_num: usize,
 }
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Label {
-    pub name: String,
+    pub name: Word,
     pub location_counter: usize,
 }
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Directive {
     pub kind: TokenType,
-    pub arguments: Vec<String>,
+    pub arguments: Vec<Word>,
+    pub line: usize,
+    pub char_num: usize,
 }
 
 impl Instruction {
-    pub fn new(mnemonic: TokenType) -> Self {
+    pub fn new(mnemonic: TokenType, line: usize, char_num: usize) -> Self {
         Instruction {
             mnemonic,
             operands: Vec::new(),
+            line,
+            char_num,
         }
     }
 
-    pub fn add_arguments(&mut self, argument: String, file_name: &str, line: usize, char_num: usize) {
+    pub fn add_arguments(&mut self, argument: Word, file_name: &str) {
         if self.get_real_operands_lenght() >= self.get_operands_length() {
-            report!(file_name.to_string(), ErrorCodes::OperandsInExcess, line, char_num, "Found more operands than expected: {}", argument);
+            report!(file_name.to_string(), ErrorCodes::OperandsInExcess, argument.line, argument.char_num, "Found more operands than expected: {}", argument.word);
         } else {
             self.operands.push(argument);
         }
@@ -50,7 +57,7 @@ impl Instruction {
         let mut braquet_nesting = 0;
 
         for operand in self.operands.iter() {
-            match operand.as_str() {
+            match operand.word.as_str() {
                 "[" => braquet_nesting += 1,
                 "]" => braquet_nesting -= 1,
                 _ if braquet_nesting == 0 => length += 1,
@@ -63,22 +70,24 @@ impl Instruction {
 }
 
 impl Directive {
-    pub fn new(kind: TokenType) -> Self {
+    pub fn new(kind: TokenType, line: usize, char_num: usize) -> Self {
         Directive {
             kind,
             arguments: Vec::new(),
+            line,
+            char_num,
         }
     }
 
-    pub fn add_arguments(&mut self, argument: String, file_name: &str, line: usize, char_num: usize) {
-        if self.get_real_operands_lenght(file_name, line.clone(), char_num.clone()) >= self.get_operands_length() {
+    pub fn add_arguments(&mut self, argument: Word, file_name: &str) {
+        if self.get_real_operands_lenght(file_name) >= self.get_operands_length() {
             report!(
                 file_name.to_string(),
                 ErrorCodes::DirArgumentsInExcess,
-                line,
-                char_num,
+                argument.line,
+                argument.char_num,
                 "Found more operands than expected: {}",
-                argument
+                argument.word
             );
         } else {
             self.arguments.push(argument);
@@ -92,13 +101,13 @@ impl Directive {
         }
     }
 
-    pub fn get_real_operands_lenght(&self, file_name: &str, line: usize, char_num: usize) -> usize {
+    pub fn get_real_operands_lenght(&self, file_name: &str) -> usize {
         let mut length = 0;
 
         for operand in self.arguments.iter() {
-            match operand.as_str() {
+            match operand.word.as_str() {
                 "[" | "]" => {
-                    report!(file_name.to_string(), ErrorCodes::UnexpectedSimbol, line, char_num, "Found incompatible simbol: {}", operand)
+                    report!(file_name.to_string(), ErrorCodes::UnexpectedSimbol, operand.line, operand.char_num, "Found incompatible simbol: {}", operand.word)
                 }
                 _ => length += 1,
             }
