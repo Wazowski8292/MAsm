@@ -33,7 +33,7 @@ impl Flags {
         match name {
             "-pd" => Some(Flags::DebugParser),
             "-sd" => Some(Flags::DebugSemanticAnalyzer),
-            "-dd" | "-v" => Some(Flags::DebugParser),
+            "-dd" | "-v" => Some(Flags::VerboseDebug),
             "-h" | "--help" => Some(Flags::Help),
 
             "-nwar" | "--no-warnings" => Some(Flags::NoWarnings),
