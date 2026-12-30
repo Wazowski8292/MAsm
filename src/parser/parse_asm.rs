@@ -102,16 +102,13 @@ impl AsmParser {
                     }
                     _ => current.word.push(character),
                 },
-                WordKind::Variable => match character {
-                    ']' => Self::push_word(&mut words, &mut current),
-                    _ => current.word.push(character),
-                },
+                WordKind::Variable => unreachable!("brackets are split into separate tokens"),
                 WordKind::Plain => match character {
-                    ' ' | '\t' | ',' => Self::push_word(&mut words, &mut current),
+                    ' ' | '\t' => Self::push_word(&mut words, &mut current),
                     ';' => break,
-                    '[' | '"' => {
+                    '"' => {
                         Self::push_word(&mut words, &mut current);
-                        current.kind = if character == '[' { WordKind::Variable } else { WordKind::Str };
+                        current.kind = WordKind::Str;
                         current.line = index;
                         current.char_num = char_pos + 1;
                     }
@@ -128,11 +125,74 @@ impl AsmParser {
 
         match current.kind {
             WordKind::Str => return Err(format!("Line {index}: missing closing '\"'")),
-            WordKind::Variable => return Err(format!("Line {index}: missing closing ']'")),
+            WordKind::Variable => unreachable!("brackets are split into separate tokens"),
             WordKind::Plain => Self::push_word(&mut words, &mut current),
         }
 
+        let words = Self::split_symbols(words);
+        Self::validate_brackets(index, &words)?;
+
         self.output.push(words);
+        Ok(())
+    }
+
+    fn is_split_symbol(ch: char) -> bool {
+        matches!(ch, '[' | ']' | '+' | '-' | '*' | '/' | ',' | '(' | ')')
+    }
+
+    fn split_symbols(words: Vec<Word>) -> Vec<Word> {
+        let mut result = Vec::new();
+
+        for word in words {
+            if word.kind == WordKind::Str {
+                result.push(word);
+                continue;
+            }
+
+            let mut current = Word::new();
+            for (offset, ch) in word.word.chars().enumerate() {
+                if Self::is_split_symbol(ch) {
+                    Self::push_word(&mut result, &mut current);
+                    result.push(Word {
+                        word: ch.to_string(),
+                        kind: WordKind::Plain,
+                        line: word.line,
+                        char_num: word.char_num + offset,
+                    });
+                } else {
+                    if current.word.is_empty() {
+                        current.line = word.line;
+                        current.char_num = word.char_num + offset;
+                    }
+                    current.word.push(ch);
+                }
+            }
+            Self::push_word(&mut result, &mut current);
+        }
+
+        result
+    }
+
+    fn validate_brackets(index: usize, words: &[Word]) -> Result<(), String> {
+        let mut depth: usize = 0;
+        for word in words {
+            if word.kind == WordKind::Str {
+                continue;
+            }
+            match word.word.as_str() {
+                "[" => depth += 1,
+                "]" => {
+                    if depth == 0 {
+                        return Err(format!("Line {index}: unexpected ']'"));
+                    }
+                    depth -= 1;
+                }
+                _ => {}
+            }
+        }
+        if depth > 0 {
+            return Err(format!("Line {index}: missing closing ']'"));
+        }
         Ok(())
     }
 

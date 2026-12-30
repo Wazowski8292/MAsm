@@ -36,7 +36,15 @@ impl Instruction {
     }
 
     pub fn add_arguments(&mut self, argument: Word, file_name: &str) {
-        if self.get_real_operands_lenght() >= self.get_operands_length() {
+        let max_operands = self.get_operands_length();
+        let current_group = self.operands.iter().filter(|w| w.word == ",").count();
+        let is_excess = if argument.word == "," {
+            current_group + 1 >= max_operands
+        } else {
+            current_group >= max_operands
+        };
+
+        if is_excess {
             report!(file_name.to_string(), ErrorCodes::OperandsInExcess, argument.line, argument.char_num, "Found more operands than expected: {}", argument.word);
         } else {
             self.operands.push(argument);
@@ -45,7 +53,7 @@ impl Instruction {
 
     pub fn get_operands_length(&self) -> usize {
         match self.mnemonic {
-            TokenType::Move | TokenType::Add | TokenType::Minus | TokenType::Compare => 2,
+            TokenType::Move | TokenType::Add | TokenType::Sub | TokenType::Compare => 2,
             TokenType::Dec | TokenType::Return => 1,
             _ if TokenType::is_jump(self.mnemonic.clone()) => 1,
             _ => 0,
@@ -53,19 +61,18 @@ impl Instruction {
     }
 
     pub fn get_real_operands_lenght(&self) -> usize {
-        let mut length = 0;
-        let mut braquet_nesting = 0;
+        self.operands
+            .split(|w| w.word == ",")
+            .filter(|group| !group.is_empty())
+            .count()
+    }
 
-        for operand in self.operands.iter() {
-            match operand.word.as_str() {
-                "[" => braquet_nesting += 1,
-                "]" => braquet_nesting -= 1,
-                _ if braquet_nesting == 0 => length += 1,
-                _ => {}
-            }
-        }
+    pub fn get_first_operand(&self) -> Vec<Word> {
+        self.operands.split(|w| w.word == ",").next().unwrap_or(&[]).to_vec()
+    }
 
-        length
+    pub fn get_second_operand(&self) -> Vec<Word> {
+        self.operands.split(|w| w.word == ",").nth(1).unwrap_or(&[]).to_vec()
     }
 }
 
@@ -97,22 +104,23 @@ impl Directive {
     pub fn get_operands_length(&self) -> usize {
         match self.kind {
             TokenType::Bits => 1,
-            _ => 4294967295,
+            _ => 4294967294,
         }
     }
 
     pub fn get_real_operands_lenght(&self, file_name: &str) -> usize {
-        let mut length = 0;
-
         for operand in self.arguments.iter() {
             match operand.word.as_str() {
                 "[" | "]" => {
                     report!(file_name.to_string(), ErrorCodes::UnexpectedSimbol, operand.line, operand.char_num, "Found incompatible simbol: {}", operand.word)
                 }
-                _ => length += 1,
+                _ => {}
             }
         }
 
-        length
+        self.arguments
+            .split(|w| w.word == ",")
+            .filter(|group| !group.is_empty())
+            .count()
     }
 }

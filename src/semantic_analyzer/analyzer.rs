@@ -73,18 +73,6 @@ impl Analyzer {
                         );
                     }
                 }
-                Some(TableTypes::Directive(directive)) => {
-                    if directive.get_real_operands_lenght(&word.word) < directive.get_operands_length() {
-                        report!(
-                            self.file_name.clone(),
-                            ErrorCodes::OperandsInDeficit,
-                            word.line,
-                            word.char_num,
-                            "Expected more operands for {}",
-                            word.word
-                        );
-                    }
-                }
                 _ => {}
             }
         }

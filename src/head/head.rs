@@ -1,5 +1,6 @@
 use crate::errors::error_code::ErrorCodes;
 use crate::errors::error_handler;
+use crate::locator::locator::start_first_pass;
 use crate::parser::flag_parser::parse_flags;
 use crate::parser::flags::Flags;
 use crate::parser::parse_asm::parse_assembly;
@@ -35,6 +36,8 @@ impl Head {
         if has_diag_err {
             return;
         }
+
+        let _locator_output = start_first_pass(self.flags.clone(), lexical_output);
     }
 
     fn print_errors_and_warnings(no_warnings: bool, compile_without_warngins: bool) -> bool {

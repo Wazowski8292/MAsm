@@ -8,10 +8,15 @@ pub enum Flags {
 
     NoWarnings,
     StrictWarnings,
+
+    DebugPrintTableFirstPass,
+    DebugPrintTableSecondPass,
+
+    Intel,
 }
 
 impl Flags {
-    pub const ALL: [Flags; 7] = [
+    pub const ALL: [Flags; 10] = [
         Flags::DebugParser,
         Flags::DebugSemanticAnalyzer,
         Flags::VerboseDebug,
@@ -19,6 +24,9 @@ impl Flags {
         Flags::FileName(String::new()),
         Flags::NoWarnings,
         Flags::StrictWarnings,
+        Flags::DebugPrintTableFirstPass,
+        Flags::DebugPrintTableSecondPass,
+        Flags::Intel,
     ];
 
     pub fn from_string(name: &str) -> Option<Flags> {
@@ -30,6 +38,10 @@ impl Flags {
 
             "-nwar" | "--no-warnings" => Some(Flags::NoWarnings),
             "-swar" | "--strict-warnings" => Some(Flags::StrictWarnings),
+
+            "-dpt1" | "--debug-print-table-first-pass" => Some(Flags::DebugPrintTableFirstPass),
+            "-dpt2" | "--debug-print-table-second-pass" => Some(Flags::DebugPrintTableSecondPass),
+            "--intel" => Some(Flags::Intel),
 
             _ if name.ends_with(".asm") => Some(Flags::FileName(name.to_string())),
             _ => None,

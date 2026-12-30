@@ -1,5 +1,3 @@
-use std::{char, usize};
-
 use crate::parser::parse_asm::{Word, WordKind};
 use crate::semantic_analyzer::statement_types::{Directive, Instruction, Label};
 use crate::semantic_analyzer::token::TokenType;

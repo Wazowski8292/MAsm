@@ -1,9 +1,9 @@
 use super::instruction_format::format::{Architectures, get_formated_instruction_length};
-use crate::errors::error_code::ErrorCodes;
-use crate::report;
-use crate::semantic_analyzer::table::TableTypes;
-use crate::semantic_analyzer::statement_types::{Directive, Instruction, Label};
 use crate::parser::flags::Flags;
+use crate::parser::parse_asm::WordKind;
+use crate::semantic_analyzer::statement_types::{Directive, Instruction, Label};
+use crate::semantic_analyzer::table::TableTypes;
+use crate::semantic_analyzer::token::TokenType;
 
 pub struct Locator {
     flags: Vec<Flags>,
@@ -33,13 +33,22 @@ impl Locator {
     }
 
     pub fn get_table(&self) -> Vec<TableTypes> {
+        if self.flags.contains(&Flags::DebugPrintTableFirstPass) {
+            self.debug_print();
+        }
+
         self.table.clone()
     }
 
-    pub fn start_first_pass(&mut self, table: Vec<TableTypes>) {
-        for entry in table.clone().iter_mut() {
+    fn debug_print(&self) {
+        println!("Fisrt `pass result: {:#?}", self.table);
+    }
+
+    pub fn start_first_pass(&mut self, mut table: Vec<TableTypes>) {
+        for entry in &mut table {
             self.add_locator(entry);
         }
+        self.table = table;
     }
 
     fn add_locator(&mut self, entry: &mut TableTypes) {
@@ -56,14 +65,27 @@ impl Locator {
     }
 
     fn add_directive_locator(&mut self, directive: &mut Directive) {
-        let length = 1;
+        let length = match directive.kind {
+            TokenType::Bits | TokenType::Global | TokenType::Section => 0,
+            TokenType::DefineByte => directive
+                .arguments
+                .iter()
+                .filter(|arg| arg.word != ",")
+                .map(|arg| if arg.kind == WordKind::Str { arg.word.len() } else { 1 })
+                .sum(),
+            TokenType::DefineWord => directive.arguments.iter().filter(|arg| arg.word != ",").count() * 2,
+            TokenType::DefineDouble => directive.arguments.iter().filter(|arg| arg.word != ",").count() * 4,
+            _ => 0,
+        };
 
         self.location_counter += length;
     }
 
     fn add_instruction_locator(&mut self, instruction: &mut Instruction) {
+        let architecture = Architectures::from_flag(self.flags.clone()).unwrap_or(Architectures::Intel64AI32);
+        
         let length = get_formated_instruction_length(
-                    Architectures::Intel64AI32,
+                    architecture,
                     instruction.clone(),
                     self.file_name.clone(),
                     instruction.line,
