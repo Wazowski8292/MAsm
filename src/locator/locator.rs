@@ -1,5 +1,5 @@
-use super::instruction_format::format::{Architectures, get_formated_instruction_length};
-use crate::parser::flags::Flags;
+use super::instruction_format::format::get_formated_instruction_length;
+use crate::parser::flags::{Flags, Architectures};
 use crate::parser::parse_asm::WordKind;
 use crate::semantic_analyzer::statement_types::{Directive, Instruction, Label};
 use crate::semantic_analyzer::table::TableTypes;
@@ -82,8 +82,10 @@ impl Locator {
     }
 
     fn add_instruction_locator(&mut self, instruction: &mut Instruction) {
-        let architecture = Architectures::from_flag(self.flags.clone()).unwrap_or(Architectures::Intel64AI32);
-        
+        let Some(architecture) = self.flags.iter().find_map(|flag| flag.get_cpu_type()) else {
+            return;
+        };
+
         let length = get_formated_instruction_length(
                     architecture,
                     instruction.clone(),

@@ -5,6 +5,7 @@ use crate::parser::flag_parser::parse_flags;
 use crate::parser::flags::Flags;
 use crate::parser::parse_asm::parse_assembly;
 use crate::semantic_analyzer::analyzer::start_semantic_analyzer;
+use crate::translator::translator::start_translate;
 
 use crate::report;
 
@@ -37,7 +38,8 @@ impl Head {
             return;
         }
 
-        let _locator_output = start_first_pass(self.flags.clone(), lexical_output);
+        let locator_output = start_first_pass(self.flags.clone(), lexical_output);
+        let _translator_output = start_translate(self.flags.clone(), locator_output);
     }
 
     fn print_errors_and_warnings(no_warnings: bool, compile_without_warngins: bool) -> bool {
@@ -50,7 +52,7 @@ impl Head {
             error_handler::with_handler(|h| h.print_all_errors());
             blocked = true;
         }
-
+        
         blocked
     }
 }

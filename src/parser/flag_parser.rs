@@ -44,7 +44,7 @@ impl FlagParser {
             Self::help_print();
         }
 
-        Err("No file was included".to_string())
+        Err("No file or cpu target was included".to_string())
     }
 
     fn help_print() {

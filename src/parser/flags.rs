@@ -12,7 +12,7 @@ pub enum Flags {
     DebugPrintTableFirstPass,
     DebugPrintTableSecondPass,
 
-    Intel,
+    CPU(Architectures),
 }
 
 impl Flags {
@@ -26,7 +26,7 @@ impl Flags {
         Flags::StrictWarnings,
         Flags::DebugPrintTableFirstPass,
         Flags::DebugPrintTableSecondPass,
-        Flags::Intel,
+        Flags::CPU(Architectures::Unkown),
     ];
 
     pub fn from_string(name: &str) -> Option<Flags> {
@@ -41,10 +41,24 @@ impl Flags {
 
             "-dpt1" | "--debug-print-table-first-pass" => Some(Flags::DebugPrintTableFirstPass),
             "-dpt2" | "--debug-print-table-second-pass" => Some(Flags::DebugPrintTableSecondPass),
-            "--intel" => Some(Flags::Intel),
+            "--intel" => Some(Flags::CPU(Architectures::Intel64AI32)),
+            
 
             _ if name.ends_with(".asm") => Some(Flags::FileName(name.to_string())),
             _ => None,
         }
     }
+
+    pub fn get_cpu_type(&self) -> Option<Architectures> {
+        match self {
+            Flags::CPU(Architectures::Intel64AI32) => Some(Architectures::Intel64AI32),
+            _ => None
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Clone)]
+pub enum Architectures {
+    Intel64AI32,
+    Unkown,
 }
